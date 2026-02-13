@@ -19,9 +19,17 @@
             font-family: 'Poppins', sans-serif;
         }
 
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
         .container {
             text-align: center;
             position: relative;
+            z-index: 2;
         }
 
         h1 {
@@ -49,7 +57,6 @@
             box-shadow: 0 8px 25px rgba(0,0,0,0.15);
         }
 
-        /* YES BUTTON */
         #yesBtn {
             background: linear-gradient(135deg, #ff8fab, #ff4d6d);
             color: white;
@@ -61,26 +68,20 @@
         }
 
         .glow-emoji {
-            display: inline-block;
             animation: glow 1.5s infinite alternate;
         }
 
         @keyframes glow {
-            from {
-                text-shadow: 0 0 5px #ff4d6d, 0 0 10px #ff4d6d;
-            }
-            to {
-                text-shadow: 0 0 15px #ff8fab, 0 0 25px #ff4d6d;
-            }
+            from { text-shadow: 0 0 8px #fff, 0 0 15px #ff4d6d; }
+            to { text-shadow: 0 0 25px #ff8fab, 0 0 40px #ff4d6d; }
         }
 
         @keyframes pulse {
-            0% { box-shadow: 0 0 10px rgba(255, 77, 109, 0.4); }
-            50% { box-shadow: 0 0 25px rgba(255, 77, 109, 0.8); }
-            100% { box-shadow: 0 0 10px rgba(255, 77, 109, 0.4); }
+            0% { box-shadow: 0 0 10px rgba(255,77,109,0.4); }
+            50% { box-shadow: 0 0 35px rgba(255,77,109,0.9); }
+            100% { box-shadow: 0 0 10px rgba(255,77,109,0.4); }
         }
 
-        /* NO BUTTON */
         #noBtn {
             background: white;
             color: #ff4d6d;
@@ -94,7 +95,6 @@
             color: #6a0dad;
         }
 
-        /* Floating hearts */
         .heart {
             position: absolute;
             bottom: -20px;
@@ -103,27 +103,21 @@
         }
 
         @keyframes floatUp {
-            0% {
-                transform: translateY(0);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(-110vh);
-                opacity: 0;
-            }
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-110vh); opacity: 0; }
         }
 
-        /* Mobile */
         @media (max-width: 600px) {
             h1 { font-size: 30px; }
             button { padding: 12px 28px; font-size: 16px; }
             #loveMessage { font-size: 34px; }
         }
-
     </style>
 </head>
 
 <body>
+
+<canvas id="fireworks"></canvas>
 
 <div class="container">
     <h1>Will you be my Valentine? 💜</h1>
@@ -140,81 +134,103 @@
 </div>
 
 <script>
-
     const noBtn = document.getElementById("noBtn");
     const yesBtn = document.getElementById("yesBtn");
 
-    // Keep NO positioned beside YES initially
     function resetNoPosition() {
         noBtn.style.position = "relative";
-        noBtn.style.left = "0px";
-        noBtn.style.top = "0px";
-        noBtn.style.transform = "translate(0px, 0px)";
+        noBtn.style.transform = "translate(0px,0px)";
     }
-
     resetNoPosition();
 
-    // Move slightly away from cursor
     function moveSlightly(e) {
-        const shiftAmount = 70; // how far it moves
-
-        let moveX = 0;
-        let moveY = 0;
-
+        const shiftAmount = 70;
         const rect = noBtn.getBoundingClientRect();
-
         const btnCenterX = rect.left + rect.width / 2;
         const btnCenterY = rect.top + rect.height / 2;
 
         const mouseX = e.clientX || (e.touches && e.touches[0].clientX);
         const mouseY = e.clientY || (e.touches && e.touches[0].clientY);
-
         if (!mouseX || !mouseY) return;
 
-        // Move opposite direction of cursor
-        if (mouseX > btnCenterX) {
-            moveX = -shiftAmount;
-        } else {
-            moveX = shiftAmount;
-        }
-
-        if (mouseY > btnCenterY) {
-            moveY = -shiftAmount;
-        } else {
-            moveY = shiftAmount;
-        }
+        let moveX = mouseX > btnCenterX ? -shiftAmount : shiftAmount;
+        let moveY = mouseY > btnCenterY ? -shiftAmount : shiftAmount;
 
         noBtn.style.transition = "transform 0.2s ease";
         noBtn.style.transform = `translate(${moveX}px, ${moveY}px)`;
     }
 
-    // Desktop hover
     noBtn.addEventListener("mousemove", moveSlightly);
-
-    // Mobile touch
     noBtn.addEventListener("touchstart", function(e){
         e.preventDefault();
         moveSlightly(e);
     });
 
-    // Floating red hearts
     function createHeart() {
         const heart = document.createElement("div");
         heart.classList.add("heart");
         heart.innerHTML = "❤️";
-
         heart.style.left = Math.random() * 100 + "vw";
         heart.style.fontSize = (Math.random() * 20 + 15) + "px";
-
         const duration = Math.random() * 3 + 3;
         heart.style.animationDuration = duration + "s";
-
         document.body.appendChild(heart);
-
         setTimeout(() => heart.remove(), duration * 1000);
     }
-
     setInterval(createHeart, 300);
+
+    /* ================= FIREWORKS ================= */
+
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+
+    function createFirework() {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height / 2;
+
+        for (let i = 0; i < 120; i++) {
+            particles.push({
+                x: x,
+                y: y,
+                radius: 3,
+                color: `hsl(${Math.random()*360},100%,60%)`,
+                speed: Math.random() * 6 + 2,
+                angle: Math.random() * 2 * Math.PI,
+                alpha: 1
+            });
+        }
+    }
+
+    function animateFireworks() {
+    requestAnimationFrame(animateFireworks);
+
+    // Transparent fade instead of dark overlay
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach((p, index) => {
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed;
+        p.alpha -= 0.01;
+
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+
+        if (p.alpha <= 0) {
+            particles.splice(index, 1);
+        }
+    });
+
+    ctx.globalAlpha = 1;
+}
+
+    animateFireworks();
 
     yesBtn.addEventListener("click", function(){
         document.querySelector(".buttons").style.display = "none";
@@ -224,6 +240,9 @@
         for (let i = 0; i < 100; i++) {
             setTimeout(createHeart, i * 20);
         }
+
+        // Continuous big fireworks
+        setInterval(createFirework, 800);
     });
 
 </script>
