@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Will You Be My Valentine?</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e0c3fc, #f9f9f9);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 42px;
+            color: #6a0dad;
+            margin-bottom: 40px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            position: relative;
+        }
+
+        button {
+            padding: 14px 42px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        /* YES BUTTON */
+        #yesBtn {
+            background: linear-gradient(135deg, #ff8fab, #ff4d6d);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.15);
+        }
+
+        .glow-emoji {
+            display: inline-block;
+            animation: glow 1.5s infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px #ff4d6d, 0 0 10px #ff4d6d;
+            }
+            to {
+                text-shadow: 0 0 15px #ff8fab, 0 0 25px #ff4d6d;
+            }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px rgba(255, 77, 109, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(255, 77, 109, 0.8); }
+            100% { box-shadow: 0 0 10px rgba(255, 77, 109, 0.4); }
+        }
+
+        /* NO BUTTON */
+        #noBtn {
+            background: white;
+            color: #ff4d6d;
+            position: absolute;
+        }
+
+        #loveMessage {
+            display: none;
+            font-family: 'Pacifico', cursive;
+            font-size: 48px;
+            color: #6a0dad;
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: absolute;
+            bottom: -20px;
+            font-size: 20px;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-110vh);
+                opacity: 0;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            h1 { font-size: 30px; }
+            button { padding: 12px 28px; font-size: 16px; }
+            #loveMessage { font-size: 34px; }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Will you be my Valentine? 💜</h1>
+
+    <div class="buttons">
+        <button id="yesBtn">
+            Yes <span class="glow-emoji">💖</span>
+        </button>
+
+        <button id="noBtn">No 🙈</button>
+    </div>
+
+    <div id="loveMessage">I Love You, Gargi 💜</div>
+</div>
+
+<script>
+
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+
+    // Keep NO positioned beside YES initially
+    function resetNoPosition() {
+        noBtn.style.position = "relative";
+        noBtn.style.left = "0px";
+        noBtn.style.top = "0px";
+        noBtn.style.transform = "translate(0px, 0px)";
+    }
+
+    resetNoPosition();
+
+    // Move slightly away from cursor
+    function moveSlightly(e) {
+        const shiftAmount = 70; // how far it moves
+
+        let moveX = 0;
+        let moveY = 0;
+
+        const rect = noBtn.getBoundingClientRect();
+
+        const btnCenterX = rect.left + rect.width / 2;
+        const btnCenterY = rect.top + rect.height / 2;
+
+        const mouseX = e.clientX || (e.touches && e.touches[0].clientX);
+        const mouseY = e.clientY || (e.touches && e.touches[0].clientY);
+
+        if (!mouseX || !mouseY) return;
+
+        // Move opposite direction of cursor
+        if (mouseX > btnCenterX) {
+            moveX = -shiftAmount;
+        } else {
+            moveX = shiftAmount;
+        }
+
+        if (mouseY > btnCenterY) {
+            moveY = -shiftAmount;
+        } else {
+            moveY = shiftAmount;
+        }
+
+        noBtn.style.transition = "transform 0.2s ease";
+        noBtn.style.transform = `translate(${moveX}px, ${moveY}px)`;
+    }
+
+    // Desktop hover
+    noBtn.addEventListener("mousemove", moveSlightly);
+
+    // Mobile touch
+    noBtn.addEventListener("touchstart", function(e){
+        e.preventDefault();
+        moveSlightly(e);
+    });
+
+    // Floating red hearts
+    function createHeart() {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "❤️";
+
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+
+        const duration = Math.random() * 3 + 3;
+        heart.style.animationDuration = duration + "s";
+
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), duration * 1000);
+    }
+
+    setInterval(createHeart, 300);
+
+    yesBtn.addEventListener("click", function(){
+        document.querySelector(".buttons").style.display = "none";
+        document.querySelector("h1").style.display = "none";
+        document.getElementById("loveMessage").style.display = "block";
+
+        for (let i = 0; i < 100; i++) {
+            setTimeout(createHeart, i * 20);
+        }
+    });
+
+</script>
+
+</body>
+</html>
